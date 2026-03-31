@@ -3,1465 +3,805 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Support Team — POC Demo</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>Gladstone Support AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Lato:wght@300;400;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ink: #0a0a0f;
-  --ink-light: #1a1a2e;
-  --surface: #f5f4f0;
-  --surface-2: #eceae3;
-  --border: #d8d5cc;
-  --accent: #1a4fd6;
-  --accent-glow: rgba(26,79,214,0.15);
-  --green: #0d7a4e;
-  --green-light: #e8f7f1;
-  --amber: #b45309;
-  --amber-light: #fef3c7;
-  --red: #c0392b;
-  --red-light: #fde8e8;
-  --agent-a: #1a4fd6;
-  --agent-b: #7c3aed;
-  --agent-c: #0d7a4e;
-  --agent-human: #b45309;
+  --teal: #34A5B2;
+  --teal-light: #e8f6f8;
+  --teal-mid: rgba(52,165,178,0.15);
+  --ink: #111827;
+  --ink2: #1f2937;
+  --slate: #6b7280;
+  --slate-light: #9ca3af;
+  --border: #e5e7eb;
+  --surface: #f9fafb;
   --white: #ffffff;
-  --shadow: 0 2px 12px rgba(10,10,15,0.08), 0 1px 3px rgba(10,10,15,0.06);
-  --shadow-lg: 0 8px 32px rgba(10,10,15,0.12), 0 2px 8px rgba(10,10,15,0.08);
+  --green: #059669;
+  --green-light: #ecfdf5;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
 }
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
-
+html, body { height: 100%; overflow: hidden; }
 body {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Lato', sans-serif;
   background: var(--surface);
   color: var(--ink);
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-/* ─── LAYOUT ─── */
-.app {
-  display: grid;
-  grid-template-columns: 280px 1fr 300px;
-  grid-template-rows: 60px 1fr;
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  gap: 0;
 }
 
-/* ─── TOPBAR ─── */
+/* TOPBAR */
 .topbar {
-  grid-column: 1 / -1;
-  background: var(--ink);
+  height: 52px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   padding: 0 24px;
   gap: 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+  z-index: 10;
 }
-.topbar-logo {
-  font-family: 'DM Serif Display', serif;
-  font-size: 18px;
-  color: white;
-  letter-spacing: -0.3px;
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+  letter-spacing: -0.5px;
 }
-.topbar-logo span { color: #6ba3ff; font-style: italic; }
-.topbar-badge {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(26,79,214,0.3);
-  border: 1px solid rgba(107,163,255,0.3);
-  color: #6ba3ff;
-  padding: 3px 10px;
-  border-radius: 20px;
+.logo span { color: var(--teal); }
+.logo-sep { width: 1px; height: 18px; background: var(--border); }
+.logo-sub { font-size: 11px; color: var(--slate); letter-spacing: 0.02em; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.agent-pills { display: flex; gap: 6px; }
+.agent-pill {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 11px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--slate);
 }
-.topbar-right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.agent-pill.aria { border-color: rgba(52,165,178,0.4); color: var(--teal); background: var(--teal-light); }
+.agent-pill.otto { border-color: rgba(124,58,237,0.3); color: var(--purple); background: var(--purple-light); }
+.agent-pill.felix { border-color: rgba(5,150,105,0.3); color: var(--green); background: var(--green-light); }
+.pill-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.live-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; color: var(--green);
+  background: var(--green-light); border: 1px solid rgba(5,150,105,0.2);
+  padding: 4px 10px; border-radius: 20px;
 }
 .live-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 8px #22c55e;
-  animation: pulse-dot 2s infinite;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); animation: livepulse 2s infinite;
 }
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; box-shadow: 0 0 8px #22c55e; }
-  50% { opacity: 0.7; box-shadow: 0 0 16px #22c55e; }
-}
-.topbar-status { font-size: 12px; color: rgba(255,255,255,0.5); }
+@keyframes livepulse { 0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(5,150,105,0.4)} 50%{opacity:0.7;box-shadow:0 0 0 4px rgba(5,150,105,0)} }
 
-/* ─── SIDEBAR LEFT ─── */
-.sidebar-left {
-  background: var(--ink-light);
-  border-right: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.sidebar-section {
-  padding: 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.sidebar-label {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
-  margin-bottom: 10px;
-}
-.agent-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  margin-bottom: 4px;
-  cursor: pointer;
-  transition: background 0.15s;
-  border: 1px solid transparent;
-}
-.agent-card:hover { background: rgba(255,255,255,0.05); }
-.agent-card.active { background: rgba(26,79,214,0.2); border-color: rgba(107,163,255,0.2); }
-.agent-avatar {
-  width: 32px; height: 32px;
-  border-radius: 8px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-.agent-info { flex: 1; min-width: 0; }
-.agent-name { font-size: 12px; font-weight: 600; color: white; }
-.agent-role { font-size: 10px; color: rgba(255,255,255,0.4); }
-.agent-status-dot {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.agent-status-dot.online { background: #22c55e; }
-.agent-status-dot.busy { background: #f59e0b; }
-.agent-status-dot.standby { background: rgba(255,255,255,0.2); }
-
-.kb-section {
+/* MAIN LAYOUT */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
   flex: 1;
-  overflow-y: auto;
-  padding: 16px;
-}
-.kb-article {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 6px;
-  padding: 8px 10px;
-  margin-bottom: 6px;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-.kb-article:hover { background: rgba(255,255,255,0.08); border-color: rgba(107,163,255,0.3); }
-.kb-article.loaded { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.05); }
-.kb-article-title { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.8); margin-bottom: 2px; }
-.kb-article-meta { font-size: 10px; color: rgba(255,255,255,0.3); }
-.kb-add-btn {
-  width: 100%;
-  padding: 8px;
-  background: rgba(26,79,214,0.2);
-  border: 1px dashed rgba(107,163,255,0.3);
-  border-radius: 6px;
-  color: #6ba3ff;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: all 0.15s;
-  font-family: inherit;
-}
-.kb-add-btn:hover { background: rgba(26,79,214,0.3); }
-
-/* ─── MAIN CHAT ─── */
-.chat-main {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
   overflow: hidden;
+  min-height: 0;
 }
+.divider-v { background: var(--border); }
 
-.chat-header {
-  padding: 16px 24px;
+/* LEFT PANEL */
+.panel-left {
+  display: flex; flex-direction: column;
+  background: var(--white); overflow: hidden;
+}
+.panel-header {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.panel-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.panel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+.panel-sub { font-size: 10px; color: var(--slate); margin-top: 1px; }
+
+.scenario-bar {
+  padding: 10px 16px; background: var(--surface);
   border-bottom: 1px solid var(--border);
-  background: var(--white);
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0;
 }
-.chat-header-title { font-size: 14px; font-weight: 600; }
-.chat-header-sub { font-size: 12px; color: #666; }
-.scenario-pills {
-  margin-left: auto;
-  display: flex;
-  gap: 8px;
+.scenario-btn {
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--border); background: var(--white);
+  color: var(--slate); transition: all 0.15s;
+  font-family: 'Lato', sans-serif; letter-spacing: 0.02em;
 }
-.scenario-pill {
-  padding: 5px 12px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--white);
-  transition: all 0.15s;
-  font-family: inherit;
-}
-.scenario-pill:hover { border-color: var(--accent); color: var(--accent); }
+.scenario-btn:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+.scenario-btn.active { background: var(--teal); color: white; border-color: var(--teal); }
 
-.messages-wrap {
-  flex: 1;
-  overflow-y: auto;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 14px; min-height: 0;
 }
-
-/* ─── MESSAGES ─── */
-.msg {
-  display: flex;
-  gap: 12px;
-  max-width: 85%;
-  animation: msg-in 0.25s ease;
-}
-@keyframes msg-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.msg.user { align-self: flex-end; flex-direction: row-reverse; }
-.msg-avatar {
-  width: 32px; height: 32px;
-  border-radius: 8px;
+.cmsg { display: flex; gap: 10px; max-width: 88%; animation: fadein 0.25s ease; }
+@keyframes fadein { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.cmsg.customer { align-self: flex-end; flex-direction: row-reverse; }
+.cmsg.ai { align-self: flex-start; }
+.cmsg-avatar {
+  width: 28px; height: 28px; border-radius: 7px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-  align-self: flex-end;
+  font-size: 12px; flex-shrink: 0; align-self: flex-end;
 }
-.msg-body { display: flex; flex-direction: column; gap: 4px; }
-.msg-meta {
-  font-size: 10px;
-  color: #888;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.cmsg-body { display: flex; flex-direction: column; gap: 3px; }
+.cmsg-meta { font-size: 10px; color: var(--slate-light); display: flex; align-items: center; gap: 6px; }
+.cmsg.customer .cmsg-meta { justify-content: flex-end; }
+.cmsg-name { font-weight: 700; }
+.cmsg-bubble {
+  padding: 10px 14px; border-radius: 12px;
+  font-size: 12.5px; line-height: 1.6; color: var(--ink);
 }
-.msg.user .msg-meta { justify-content: flex-end; }
-.msg-agent-name { font-weight: 600; }
-.msg-bubble {
-  padding: 12px 16px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.6;
+.cmsg.customer .cmsg-bubble {
+  background: var(--teal); color: white;
+  border-radius: 12px 12px 3px 12px;
 }
-.msg.user .msg-bubble {
-  background: var(--accent);
-  color: white;
-  border-radius: 12px 12px 2px 12px;
+.cmsg.ai .cmsg-bubble {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 3px 12px 12px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
-.msg.agent .msg-bubble {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 2px 12px 12px 12px;
-  box-shadow: var(--shadow);
+.cmsg[data-agent="ARIA"] .cmsg-bubble { border-top: 2px solid var(--teal); }
+.cmsg[data-agent="OTTO"] .cmsg-bubble { border-top: 2px solid var(--purple); }
+.cmsg[data-agent="FELIX"] .cmsg-bubble { border-top: 2px solid var(--green); }
+.cmsg[data-agent="SYSTEM"] .cmsg-bubble {
+  background: var(--teal-light); border: 1px solid rgba(52,165,178,0.2);
+  font-size: 11px; color: #0d6b75; border-top: none;
 }
-
-/* Agent colour coding */
-.msg[data-agent="ARIA"] .msg-bubble { border-top: 2px solid var(--agent-a); }
-.msg[data-agent="NOVA"] .msg-bubble { border-top: 2px solid var(--agent-b); }
-.msg[data-agent="FELIX"] .msg-bubble { border-top: 2px solid var(--agent-c); }
-.msg[data-agent="HUMAN"] .msg-bubble { border-top: 2px solid var(--agent-human); background: #fffdf5; }
-.msg[data-agent="SYSTEM"] .msg-bubble { background: #f0f4ff; border: 1px solid #c7d2fe; font-size: 12px; color: #3730a3; }
-
-/* Routing chip */
-.routing-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 600;
-  margin-bottom: 4px;
+.status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; margin-bottom: 3px;
 }
 .chip-kb { background: var(--green-light); color: var(--green); }
+.chip-route { background: var(--purple-light); color: var(--purple); }
 .chip-escalate { background: var(--amber-light); color: var(--amber); }
-.chip-ticket { background: #eff6ff; color: #1d4ed8; }
-.chip-handoff { background: #fdf4ff; color: #7c3aed; }
+.chip-ticket { background: var(--blue-light); color: var(--blue); }
+.chip-deflected { background: var(--teal-light); color: var(--teal); }
 
-.ticket-card {
-  background: #f0f4ff;
-  border: 1px solid #c7d2fe;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-top: 8px;
-  font-size: 11px;
+.inline-ticket {
+  margin-top: 8px; background: var(--blue-light);
+  border: 1px solid rgba(37,99,235,0.2); border-radius: 8px; padding: 10px 12px;
 }
-.ticket-card-header { font-weight: 700; color: #1d4ed8; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
-.ticket-field { display: flex; gap: 8px; margin-bottom: 3px; }
-.ticket-label { color: #666; min-width: 80px; }
-.ticket-value { font-weight: 500; }
+.inline-ticket-header { font-weight: 700; color: var(--blue); margin-bottom: 6px; font-size: 11px; }
+.ticket-row { display: flex; gap: 8px; margin-bottom: 2px; }
+.ticket-lbl { color: var(--slate); min-width: 72px; font-size: 10px; }
+.ticket-val { font-weight: 700; font-size: 10px; color: var(--ink); }
 
-/* typing indicator */
-.typing-bubble {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  animation: msg-in 0.2s ease;
-}
+.typing-indicator { display: flex; gap: 10px; align-items: flex-end; animation: fadein 0.2s ease; }
 .typing-dots {
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 18px;
-  display: flex;
-  gap: 4px;
-  align-items: center;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px;
+  display: flex; gap: 4px; align-items: center;
 }
 .typing-dots span {
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: #aaa;
-  animation: dot-bounce 1.2s infinite;
+  width: 5px; height: 5px; border-radius: 50%; background: #bbb;
+  animation: dotbounce 1.2s infinite;
 }
-.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
-.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes dot-bounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
-  40% { transform: translateY(-5px); opacity: 1; }
-}
+.typing-dots span:nth-child(2){animation-delay:.2s} .typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dotbounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
 
-/* ─── INPUT ─── */
-.chat-input-wrap {
-  padding: 16px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--white);
-}
-.chat-input-row {
-  display: flex;
-  gap: 10px;
-  align-items: flex-end;
+.chat-input-area {
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  background: var(--white); display: flex; gap: 8px; align-items: flex-end; flex-shrink: 0;
 }
 .chat-input {
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-family: inherit;
-  resize: none;
-  outline: none;
-  transition: border-color 0.15s;
-  max-height: 100px;
-  line-height: 1.5;
+  flex: 1; border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 12px; font-size: 12px; font-family: 'Lato', sans-serif;
+  outline: none; resize: none; max-height: 80px; color: var(--ink);
+  background: var(--surface); transition: border-color 0.15s;
 }
-.chat-input:focus { border-color: var(--accent); }
+.chat-input:focus { border-color: var(--teal); background: white; }
 .send-btn {
-  width: 40px; height: 40px;
-  border-radius: 10px;
-  background: var(--accent);
-  border: none;
-  cursor: pointer;
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--teal); border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.15s;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.send-btn:hover { background: #2a8f9b; transform: translateY(-1px); }
+.send-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+.send-btn svg { width: 14px; height: 14px; fill: white; }
+
+/* RIGHT PANEL — clean light design */
+.panel-right {
+  display: flex; flex-direction: column;
+  background: var(--surface); overflow: hidden;
+}
+.panel-right .panel-header {
+  background: var(--white);
+}
+
+/* STAT CARDS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 16px;
   flex-shrink: 0;
 }
-.send-btn:hover { background: #1340b8; transform: translateY(-1px); }
-.send-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
-.send-btn svg { width: 16px; height: 16px; fill: white; }
-
-/* ─── SIDEBAR RIGHT ─── */
-.sidebar-right {
+.stat-card {
   background: var(--white);
-  border-left: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-.right-section {
-  padding: 16px;
-  border-bottom: 1px solid var(--border);
-}
-.right-label {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: #999;
-  margin-bottom: 10px;
-}
-.stat-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 12px;
-}
-.stat-row:last-child { border-bottom: none; }
-.stat-label { color: #666; }
-.stat-value { font-weight: 600; }
-.stat-value.green { color: var(--green); }
-.stat-value.amber { color: var(--amber); }
-.stat-value.blue { color: var(--accent); }
-
-.routing-log { display: flex; flex-direction: column; gap: 6px; }
-.routing-entry {
-  font-size: 11px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  background: #f8f8f8;
-  border-left: 3px solid #ddd;
-  line-height: 1.4;
-}
-.routing-entry.kb { border-left-color: var(--green); }
-.routing-entry.escalate { border-left-color: var(--amber); }
-.routing-entry.ticket { border-left-color: var(--accent); }
-.routing-entry.handoff { border-left-color: #7c3aed; }
-.routing-time { font-size: 10px; color: #aaa; }
-
-/* ─── KB MODAL ─── */
-.modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 100;
-  opacity: 0; pointer-events: none;
-  transition: opacity 0.2s;
-}
-.modal-overlay.open { opacity: 1; pointer-events: all; }
-.modal {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  width: 520px;
-  max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-  transform: translateY(16px);
-  transition: transform 0.2s;
-}
-.modal-overlay.open .modal { transform: translateY(0); }
-.modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-.modal p { font-size: 12px; color: #666; margin-bottom: 16px; }
-.modal label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
-.modal input, .modal textarea {
-  width: 100%;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-family: inherit;
-  outline: none;
-  margin-bottom: 12px;
-}
-.modal input:focus, .modal textarea:focus { border-color: var(--accent); }
-.modal textarea { min-height: 120px; resize: vertical; }
-.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
-.btn { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
-.btn-primary { background: var(--accent); color: white; }
-.btn-secondary { background: #f0f0f0; color: #333; }
-
-/* ─── INTRO BANNER ─── */
-.intro-banner {
-  background: linear-gradient(135deg, #0a0a1e 0%, #1a1a3e 100%);
   border-radius: 12px;
-  padding: 20px 24px;
-  margin-bottom: 8px;
-  color: white;
+  padding: 16px 18px;
   position: relative;
   overflow: hidden;
+  transition: box-shadow 0.2s;
 }
-.intro-banner::before {
+.stat-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.stat-card::before {
   content: '';
   position: absolute;
-  top: -40px; right: -40px;
-  width: 160px; height: 160px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(26,79,214,0.3) 0%, transparent 70%);
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 12px 12px 0 0;
 }
-.intro-banner h2 {
-  font-family: 'DM Serif Display', serif;
-  font-size: 20px;
-  margin-bottom: 6px;
-  position: relative;
-}
-.intro-banner p { font-size: 12px; opacity: 0.7; line-height: 1.6; position: relative; }
-.intro-agents {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-  position: relative;
-}
-.intro-agent-pill {
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 600;
-  border: 1px solid rgba(255,255,255,0.15);
-}
+.stat-card.deflect::before { background: var(--teal); }
+.stat-card.cases::before { background: var(--green); }
+.stat-card.time::before { background: var(--amber); }
+.stat-card.escalate::before { background: var(--red); }
 
-/* ─── SF PANEL ─── */
-.sf-drawer {
-  position: fixed;
-  top: 60px; right: 0;
-  width: 380px;
-  height: calc(100vh - 60px);
-  background: #0a0a1e;
-  border-left: 1px solid rgba(255,255,255,0.08);
-  z-index: 50;
-  transform: translateX(100%);
-  transition: transform 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+.stat-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--slate); margin-bottom: 10px;
 }
-.sf-drawer.open { transform: translateX(0); }
-.sf-drawer-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.stat-number {
+  font-family: 'Lato', sans-serif;
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 6px;
+  letter-spacing: -2px;
 }
-.sf-logo {
-  width: 28px; height: 28px;
-  background: #00a1e0;
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 14px;
+.stat-card.deflect .stat-number { color: var(--teal); }
+.stat-card.cases .stat-number { color: var(--green); }
+.stat-card.time .stat-number { color: var(--amber); }
+.stat-card.escalate .stat-number { color: var(--red); }
+
+.stat-unit {
+  font-size: 18px; font-weight: 700; letter-spacing: 0;
+  margin-left: 2px;
+}
+.stat-sub {
+  font-size: 11px; color: var(--slate);
+  display: flex; align-items: center; gap: 4px;
+}
+.stat-trend {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px; margin-top: 6px;
+}
+.trend-up { background: var(--green-light); color: var(--green); }
+.trend-neutral { background: var(--surface); color: var(--slate); }
+.trend-warn { background: var(--amber-light); color: var(--amber); }
+
+/* ACTIVITY FEED */
+.feed-section {
+  flex: 1; display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
+  margin: 0 16px 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.feed-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
   flex-shrink: 0;
 }
-.sf-drawer-title { font-size: 13px; font-weight: 700; color: white; }
-.sf-drawer-sub { font-size: 11px; color: rgba(255,255,255,0.4); }
-.sf-close { margin-left: auto; background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-size: 18px; padding: 4px; }
-.sf-close:hover { color: white; }
-
-.sf-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
-
-.sf-mode-toggle {
-  display: flex;
-  background: rgba(255,255,255,0.05);
-  border-radius: 8px;
-  padding: 3px;
-  margin-bottom: 16px;
+.feed-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--ink);
 }
-.sf-mode-btn {
-  flex: 1;
-  padding: 6px;
-  border: none;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: inherit;
+.feed-badge {
+  background: var(--teal-light); color: var(--teal);
+  font-size: 9px; font-weight: 700;
+  padding: 2px 7px; border-radius: 10px;
+  letter-spacing: 0.06em;
+}
+.feed-tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.feed-tab {
+  padding: 8px 14px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--slate); cursor: pointer;
+  border-bottom: 2px solid transparent;
   transition: all 0.15s;
-  background: transparent;
-  color: rgba(255,255,255,0.4);
 }
-.sf-mode-btn.active { background: #00a1e0; color: white; }
+.feed-tab:hover { color: var(--teal); }
+.feed-tab.active { color: var(--teal); border-bottom-color: var(--teal); }
 
-.sf-field { margin-bottom: 12px; }
-.sf-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
-.sf-input {
-  width: 100%;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 12px;
+.feed-content { flex: 1; overflow-y: auto; padding: 8px 0; min-height: 0; }
+.feed-empty {
+  padding: 32px 20px; text-align: center;
+  font-size: 11px; color: var(--slate-light);
+}
+
+/* Activity entries */
+.activity-entry {
+  display: flex; gap: 12px; padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  animation: fadein 0.2s ease;
+  transition: background 0.1s;
+}
+.activity-entry:last-child { border-bottom: none; }
+.activity-entry:hover { background: var(--surface); }
+.activity-icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0; margin-top: 1px;
+}
+.ai-kb { background: var(--teal-light); }
+.ai-route { background: var(--purple-light); }
+.ai-ticket { background: var(--blue-light); }
+.ai-escalate { background: var(--amber-light); }
+.ai-resolve { background: var(--green-light); }
+.ai-think { background: var(--surface); }
+.activity-body { flex: 1; }
+.activity-title {
+  font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 2px;
+}
+.activity-detail { font-size: 10px; color: var(--slate); line-height: 1.5; }
+.activity-time {
+  font-size: 9px; color: var(--slate-light); margin-top: 3px;
   font-family: 'DM Mono', monospace;
-  color: white;
-  outline: none;
-  transition: border-color 0.15s;
 }
-.sf-input:focus { border-color: #00a1e0; }
-.sf-input::placeholder { color: rgba(255,255,255,0.2); }
+.activity-tag {
+  font-size: 9px; font-weight: 700; padding: 1px 6px;
+  border-radius: 8px; display: inline-block; margin-top: 3px;
+}
 
-.sf-connect-btn {
-  width: 100%;
-  padding: 10px;
-  background: #00a1e0;
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.15s;
-  margin-bottom: 16px;
+/* KB items */
+.kb-item {
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
 }
-.sf-connect-btn:hover { background: #0090c8; }
-.sf-connect-btn.connected { background: #0d7a4e; }
+.kb-item:last-child { border-bottom: none; }
+.kb-item:hover { background: var(--surface); }
+.kb-item.used { background: rgba(52,165,178,0.04); }
+.kb-used-flag {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--teal); background: var(--teal-light);
+  padding: 2px 7px; border-radius: 8px;
+  display: inline-block; margin-bottom: 4px;
+}
+.kb-item-title { font-size: 11px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.kb-item-desc { font-size: 10px; color: var(--slate); line-height: 1.5; }
 
-.sf-status-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  margin-bottom: 16px;
+/* Agent card */
+.agent-card {
+  margin: 12px 16px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 12px; overflow: hidden;
 }
-.sf-status-badge.sim { background: rgba(180,83,9,0.2); border: 1px solid rgba(180,83,9,0.3); color: #fcd34d; }
-.sf-status-badge.live { background: rgba(13,122,78,0.2); border: 1px solid rgba(13,122,78,0.3); color: #6ee7b7; }
+.agent-card-top {
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.agent-avatar-lg {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.agent-name-lg {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+}
+.agent-role-sm { font-size: 10px; color: var(--slate); margin-top: 2px; }
+.agent-tags { display: flex; gap: 5px; flex-wrap: wrap; padding: 10px 16px; }
+.agent-tag {
+  font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; padding: 3px 9px; border-radius: 10px;
+}
+.agent-desc { padding: 0 16px 14px; font-size: 11px; color: var(--slate); line-height: 1.6; }
 
-.sf-divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 16px 0; }
-
-.sf-payload-section { margin-top: 8px; }
-.sf-payload-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 8px; }
-.sf-payload-empty { font-size: 11px; color: rgba(255,255,255,0.2); font-style: italic; }
-.sf-payload-log { display: flex; flex-direction: column; gap: 10px; }
-
-.sf-payload-entry {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  overflow: hidden;
-  animation: msg-in 0.25s ease;
-}
-.sf-payload-entry-header {
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.sf-method { font-size: 10px; font-weight: 700; background: #00a1e0; color: white; padding: 2px 6px; border-radius: 4px; }
-.sf-endpoint { font-size: 10px; font-family: 'DM Mono', monospace; color: rgba(255,255,255,0.5); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sf-result-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
-.sf-result-badge.sim { background: rgba(180,83,9,0.3); color: #fcd34d; }
-.sf-result-badge.success { background: rgba(13,122,78,0.3); color: #6ee7b7; }
-.sf-result-badge.error { background: rgba(192,57,43,0.3); color: #fca5a5; }
-.sf-payload-body {
-  padding: 10px 12px;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: rgba(255,255,255,0.6);
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-all;
-}
-.sf-payload-body .json-key { color: #93c5fd; }
-.sf-payload-body .json-val { color: #86efac; }
-.sf-payload-body .json-str { color: #fde68a; }
-
-.sf-open-btn {
-  position: fixed;
-  bottom: 80px; right: 316px;
-  background: #00a1e0;
-  border: none;
-  border-radius: 10px 0 0 10px;
-  color: white;
-  padding: 10px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  font-family: inherit;
-  z-index: 49;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s;
-  box-shadow: var(--shadow);
-}
-.sf-open-btn:hover { background: #0090c8; }
-.sf-open-btn .sf-notif {
-  width: 16px; height: 16px;
-  background: #ef4444;
-  border-radius: 50%;
-  font-size: 9px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-}
-.sf-open-btn .sf-notif.show { display: flex; }
-
-.what-you-need {
-  background: rgba(0,161,224,0.1);
-  border: 1px solid rgba(0,161,224,0.2);
-  border-radius: 8px;
-  padding: 12px;
-  margin-bottom: 16px;
-}
-.what-you-need-title { font-size: 11px; font-weight: 700; color: #7dd3fc; margin-bottom: 8px; }
-.what-you-need li { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 4px; padding-left: 4px; list-style: none; }
-.what-you-need li::before { content: "→ "; color: #00a1e0; }
-
-/* scrollbar */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 2px; }
-
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 </style>
 </head>
 <body>
 
-<div class="app">
-
-  <!-- ── TOPBAR ── -->
-  <div class="topbar">
-    <div class="topbar-logo">Support<span>AI</span></div>
-    <div class="topbar-badge">POC Demo</div>
-    <div class="topbar-right">
-      <div class="live-dot"></div>
-      <div class="topbar-status">3 agents online · Claude API connected</div>
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Gladstone<span>.Support</span>AI</div>
+  <div class="logo-sep"></div>
+  <div class="logo-sub">Intelligent Support Platform</div>
+  <div class="topbar-right">
+    <div class="agent-pills">
+      <div class="agent-pill aria"><span class="pill-dot"></span>ARIA</div>
+      <div class="agent-pill otto"><span class="pill-dot"></span>OTTO</div>
+      <div class="agent-pill felix"><span class="pill-dot"></span>FELIX</div>
     </div>
+    <div class="live-badge"><div class="live-dot"></div>Live</div>
   </div>
+</div>
 
-  <!-- ── SIDEBAR LEFT ── -->
-  <div class="sidebar-left">
-    <div class="sidebar-section">
-      <div class="sidebar-label">AI Support Team</div>
+<div class="main">
 
-      <div class="agent-card active" onclick="selectAgent('ARIA')">
-        <div class="agent-avatar" style="background:rgba(26,79,214,0.2)">🤖</div>
-        <div class="agent-info">
-          <div class="agent-name">ARIA</div>
-          <div class="agent-role">Triage &amp; General Support</div>
-        </div>
-        <div class="agent-status-dot online"></div>
-      </div>
-
-      <div class="agent-card" onclick="selectAgent('NOVA')">
-        <div class="agent-avatar" style="background:rgba(124,58,237,0.2)">🔮</div>
-        <div class="agent-info">
-          <div class="agent-name">NOVA</div>
-          <div class="agent-role">Technical Specialist</div>
-        </div>
-        <div class="agent-status-dot online"></div>
-      </div>
-
-      <div class="agent-card" onclick="selectAgent('FELIX')">
-        <div class="agent-avatar" style="background:rgba(13,122,78,0.2)">📋</div>
-        <div class="agent-info">
-          <div class="agent-name">FELIX</div>
-          <div class="agent-role">Account &amp; Billing</div>
-        </div>
-        <div class="agent-status-dot online"></div>
-      </div>
-
-      <div class="agent-card" style="opacity:0.5; cursor:default">
-        <div class="agent-avatar" style="background:rgba(180,83,9,0.2)">👤</div>
-        <div class="agent-info">
-          <div class="agent-name">Human Agent</div>
-          <div class="agent-role">Escalation only</div>
-        </div>
-        <div class="agent-status-dot standby"></div>
-      </div>
-    </div>
-
-    <div class="kb-section">
-      <div class="sidebar-label">Knowledge Base</div>
-      <div id="kb-list"></div>
-      <button class="kb-add-btn" onclick="openKBModal()">+ Add KB Article</button>
-    </div>
-  </div>
-
-  <!-- ── MAIN CHAT ── -->
-  <div class="chat-main">
-    <div class="chat-header">
+  <!-- LEFT: Customer -->
+  <div class="panel-left">
+    <div class="panel-header">
+      <div class="panel-icon" style="background:var(--teal-light)">👤</div>
       <div>
-        <div class="chat-header-title">Support Chat — Customer View</div>
-        <div class="chat-header-sub">AI Employee POC · Built for SLT evaluation</div>
-      </div>
-      <div class="scenario-pills">
-        <button class="scenario-pill" onclick="loadScenario('password')">🔑 Password Reset</button>
-        <button class="scenario-pill" onclick="loadScenario('hardware')">🖥 Hardware Issue</button>
-        <button class="scenario-pill" onclick="loadScenario('billing')">💳 Billing Query</button>
-        <button class="scenario-pill" onclick="loadScenario('unknown')">❓ Unknown Issue</button>
+        <div class="panel-title">Customer View</div>
+        <div class="panel-sub">What the customer sees in real time</div>
       </div>
     </div>
-
-    <div class="messages-wrap" id="messages">
-      <div class="intro-banner">
-        <h2>Your AI Support Team is ready.</h2>
-        <p>This POC demonstrates KB-grounded responses, intelligent agent routing, escalation handling, and ticket creation — all powered by real AI. Try a scenario above or type your own query.</p>
-        <div class="intro-agents">
-          <div class="intro-agent-pill" style="background:rgba(26,79,214,0.3); color:#6ba3ff">🤖 ARIA · Triage</div>
-          <div class="intro-agent-pill" style="background:rgba(124,58,237,0.3); color:#c4b5fd">🔮 NOVA · Technical</div>
-          <div class="intro-agent-pill" style="background:rgba(13,122,78,0.3); color:#6ee7b7">📋 FELIX · Account</div>
-          <div class="intro-agent-pill" style="background:rgba(180,83,9,0.3); color:#fcd34d">👤 Human · Escalation</div>
-        </div>
-      </div>
+    <div class="scenario-bar">
+      <button class="scenario-btn" onclick="loadScenario('password',this)">🔑 Password Reset</button>
+      <button class="scenario-btn" onclick="loadScenario('migration',this)">☁ Cloud Migration</button>
+      <button class="scenario-btn" onclick="loadScenario('escalation',this)">🔥 Complex Escalation</button>
+      <button class="scenario-btn" onclick="loadScenario('consumer',this)">👥 Consumer vs Business</button>
     </div>
-
-    <div class="chat-input-wrap">
-      <div class="chat-input-row">
-        <textarea class="chat-input" id="chat-input" placeholder="Type a support query or use the scenario shortcuts above…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-        <button class="send-btn" id="send-btn" onclick="sendMessage()">
-          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
-        </button>
-      </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-area">
+      <textarea class="chat-input" id="chat-input" placeholder="Type a message or select a scenario above…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+      </button>
     </div>
   </div>
 
-  <!-- ── SIDEBAR RIGHT ── -->
-  <div class="sidebar-right">
-    <div class="right-section">
-      <div class="right-label">Session Stats</div>
-      <div class="stat-row"><span class="stat-label">Messages</span><span class="stat-value blue" id="stat-msgs">0</span></div>
-      <div class="stat-row"><span class="stat-label">KB Lookups</span><span class="stat-value green" id="stat-kb">0</span></div>
-      <div class="stat-row"><span class="stat-label">Deflected</span><span class="stat-value green" id="stat-deflected">0</span></div>
-      <div class="stat-row"><span class="stat-label">Escalated</span><span class="stat-value amber" id="stat-escalated">0</span></div>
-      <div class="stat-row"><span class="stat-label">Tickets Created</span><span class="stat-value blue" id="stat-tickets">0</span></div>
-      <div class="stat-row"><span class="stat-label">Active Agent</span><span class="stat-value" id="stat-agent">ARIA</span></div>
+  <div class="divider-v"></div>
+
+  <!-- RIGHT: Intelligence -->
+  <div class="panel-right">
+    <div class="panel-header" style="background:var(--white)">
+      <div class="panel-icon" style="background:var(--teal-light)">📊</div>
+      <div>
+        <div class="panel-title">AI Intelligence Dashboard</div>
+        <div class="panel-sub">Live performance and agent reasoning</div>
+      </div>
     </div>
 
-    <div class="right-section" style="flex:1">
-      <div class="right-label">Routing Log</div>
-      <div class="routing-log" id="routing-log">
-        <div class="routing-entry" style="color:#aaa; font-size:11px">Routing decisions will appear here as the conversation progresses…</div>
+    <!-- STAT CARDS -->
+    <div class="stats-grid">
+      <div class="stat-card deflect">
+        <div class="stat-label">Deflection Rate</div>
+        <div class="stat-number" id="stat-deflect">52<span class="stat-unit">%</span></div>
+        <div class="stat-sub">of queries resolved by AI</div>
+        <div class="stat-trend trend-up">↑ from 27% in week 1</div>
+      </div>
+      <div class="stat-card cases">
+        <div class="stat-label">Handled Without Human</div>
+        <div class="stat-number" id="stat-cases">0</div>
+        <div class="stat-sub">cases this session</div>
+        <div class="stat-trend trend-neutral" id="cases-trend">session starting</div>
+      </div>
+      <div class="stat-card time">
+        <div class="stat-label">Avg Time Saved</div>
+        <div class="stat-number" id="stat-time">0<span class="stat-unit">m</span></div>
+        <div class="stat-sub">vs manual handling</div>
+        <div class="stat-trend trend-neutral" id="time-trend">per resolved case</div>
+      </div>
+      <div class="stat-card escalate">
+        <div class="stat-label">Live Escalations</div>
+        <div class="stat-number" id="stat-escalate">0</div>
+        <div class="stat-sub">human handoffs today</div>
+        <div class="stat-trend trend-neutral" id="esc-trend">no escalations yet</div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- ── SF OPEN BUTTON ── -->
-<button class="sf-open-btn" onclick="toggleSFDrawer()" id="sf-open-btn">
-  ☁ Salesforce Integration
-  <span class="sf-notif" id="sf-notif">0</span>
-</button>
-
-<!-- ── SF DRAWER ── -->
-<div class="sf-drawer" id="sf-drawer">
-  <div class="sf-drawer-header">
-    <div class="sf-logo">☁</div>
-    <div>
-      <div class="sf-drawer-title">Salesforce Integration</div>
-      <div class="sf-drawer-sub">Case creation via REST API</div>
-    </div>
-    <button class="sf-close" onclick="toggleSFDrawer()">×</button>
-  </div>
-  <div class="sf-body">
-    <div class="sf-mode-toggle">
-      <button class="sf-mode-btn active" id="mode-sim" onclick="setMode('sim')">🟡 Simulated</button>
-      <button class="sf-mode-btn" id="mode-live" onclick="setMode('live')">🟢 Live SF Org</button>
-    </div>
-    <div id="sf-sim-status" class="sf-status-badge sim">
-      <span>⚠</span> Running in simulation mode — payloads shown but not sent
-    </div>
-    <div id="sf-live-status" class="sf-status-badge live" style="display:none">
-      <span>✓</span> <span id="sf-live-status-text">Connected to Salesforce</span>
-    </div>
-    <div id="sf-credentials">
-      <div class="what-you-need">
-        <div class="what-you-need-title">What you'll need from Taha</div>
-        <ul>
-          <li>A Connected App in Salesforce (Settings → App Manager)</li>
-          <li>OAuth Consumer Key &amp; Secret from that app</li>
-          <li>Your Salesforce org domain URL</li>
-          <li>API access enabled (likely already on)</li>
-          <li>A sandbox org to test against first</li>
-        </ul>
+    <!-- FEED -->
+    <div class="feed-section">
+      <div class="feed-tabs">
+        <div class="feed-tab active" onclick="switchTab('activity',this)">AI Reasoning</div>
+        <div class="feed-tab" onclick="switchTab('kb',this)">Knowledge Base</div>
+        <div class="feed-tab" onclick="switchTab('agent',this)">Active Agent</div>
       </div>
-      <div class="sf-field">
-        <div class="sf-label">Salesforce Org URL</div>
-        <input class="sf-input" id="sf-url" placeholder="https://yourorg.my.salesforce.com" type="text">
+      <div class="feed-content" id="tab-activity">
+        <div class="feed-empty">Select a scenario or type a message to see the AI reasoning process in real time…</div>
       </div>
-      <div class="sf-field">
-        <div class="sf-label">Access Token</div>
-        <input class="sf-input" id="sf-token" placeholder="Paste OAuth access token…" type="password">
-      </div>
-      <button class="sf-connect-btn" id="sf-connect-btn" onclick="testSFConnection()">Test Connection</button>
-    </div>
-    <hr class="sf-divider">
-    <div class="sf-payload-section">
-      <div class="sf-payload-label">API Call Log — Case Creation</div>
-      <div id="sf-payload-log" class="sf-payload-log">
-        <div class="sf-payload-empty">Ticket payloads will appear here when a case is created…</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ── KB MODAL ── -->
-<div class="modal-overlay" id="kb-modal">
-  <div class="modal">
-    <h3>Add Knowledge Base Article</h3>
-    <p>This article will be loaded into the AI's context and used to ground its responses — exactly as your Salesforce KB would work in production.</p>
-    <label>Article Title</label>
-    <input type="text" id="kb-title" placeholder="e.g. Password Reset - Self Service">
-    <label>Article Content</label>
-    <textarea id="kb-content" placeholder="Paste the full article content here…"></textarea>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeKBModal()">Cancel</button>
-      <button class="btn btn-primary" onclick="addKBArticle()">Add to Knowledge Base</button>
+      <div class="feed-content" id="tab-kb" style="display:none"></div>
+      <div class="feed-content" id="tab-agent" style="display:none"></div>
     </div>
   </div>
 </div>
 
 <script>
-// ─── STATE ───────────────────────────────────────────────────────────────────
-const state = {
-  kbArticles: [
-    {
-      title: "Password Reset – Self Service",
-      content: `Password Reset Self-Service Guide
-
-Customers can reset their password via the login page. Steps:
-1. Go to the login page and click "Forgot Password"
-2. Enter your registered email address
-3. Check your email for a reset link (arrives within 5 minutes)
-4. Click the link and create a new password (minimum 8 characters, 1 uppercase, 1 number)
-5. Log back in with your new password
-
-If the email doesn't arrive: Check spam/junk folder. Ensure you're using the registered email address. If still not received after 15 minutes, contact support.
-
-Password requirements: Min 8 characters, 1 uppercase letter, 1 number, 1 special character.
-Common issues: Account locked after 5 failed attempts. Contact support to unlock.`
-    },
-    {
-      title: "Orange Bell Notifications – Troubleshooting",
-      content: `Orange Bell Notification Issue – Resolution Guide
-
-The orange bell notification issue occurs when the notification bell icon appears orange/amber and doesn't clear after reading notifications.
-
-Root cause: Browser cache storing outdated notification state.
-
-Resolution steps:
-1. Click the orange bell icon to open notification panel
-2. Mark all notifications as read
-3. If bell remains orange: Clear browser cache (Ctrl+Shift+Delete)
-4. Hard refresh the page (Ctrl+F5 or Cmd+Shift+R on Mac)
-5. If persistent after cache clear, log out and log back in
-
-If issue continues after above steps: This may indicate a backend notification sync issue. Please raise a support ticket with screenshot of the notification panel.`
-    },
-    {
-      title: "Cloud Migration – Access Issues",
-      content: `Cloud Migration Access Issues
-
-Following cloud migration, users may experience access issues including: unable to login, missing data, permission errors.
-
-Common causes and fixes:
-1. First login post-migration: Use your existing credentials. If they don't work, request a password reset.
-2. Missing data: Data migration takes up to 24 hours to complete. If data is still missing after 24 hours, contact support.
-3. Permission errors: Your role permissions may need reconfiguring. Contact your system administrator or support.
-4. Slow performance: Expected for first 48 hours post-migration as caches warm up.
-
-If none of the above resolve your issue, please raise a support ticket including: your username, the specific error message, and the time the issue started.`
-    }
-  ],
-  conversationHistory: [],
-  activeAgent: "ARIA",
-  stats: { msgs: 0, kb: 0, deflected: 0, escalated: 0, tickets: 0 },
-  routingLog: [],
-  isTyping: false
+const S = {
+  history: [], activeAgent: 'ARIA', isTyping: false,
+  stats: { cases: 0, time: 0, escalate: 0 }, usedKB: new Set()
 };
+
+const KB = [
+  { id:'kb1', title:'Password Reset – Self Service', preview:'Steps for customers to reset via login page, email link flow, lockout policy.',
+    content:`Password Reset Self-Service Guide\nCustomers reset password via login page:\n1. Click "Forgot Password"\n2. Enter registered email\n3. Check email for reset link (5 mins, check spam)\n4. Create new password: 8+ chars, 1 uppercase, 1 number, 1 special character\n5. Log in with new password\nAccount lockout: Locks after 5 failed attempts. Support must unlock. Verify identity first.\nBusiness accounts: Admins can trigger resets via admin console.`},
+  { id:'kb2', title:'Orange Bell Notifications – Troubleshooting', preview:'Orange bell persists after reading. Browser cache resolution steps.',
+    content:`Orange Bell Notification Issue\nOrange bell persists due to browser cache.\nResolution:\n1. Click bell, mark all read\n2. Clear browser cache (Ctrl+Shift+Delete)\n3. Hard refresh (Ctrl+F5)\n4. If persists: log out and back in\n5. Still persisting: raise ticket with screenshot — backend sync issue`},
+  { id:'kb3', title:'Cloud Migration – Access & Permissions', preview:'Post-migration login issues, missing data, permission errors and timelines.',
+    content:`Cloud Migration Access Issues\nCommon issues post-migration:\n1. Login failures: use existing credentials, trigger reset if needed\n2. Missing data: completes within 24h, raise ticket if persists\n3. Permission errors: role permissions need reconfiguring — admin or support can resolve\n4. Slow performance: expected 48h post-migration\nBusiness: admin console for permissions. Consumer: support intervention required.`},
+  { id:'kb4', title:'Consumer vs Business Account Differences', preview:'Feature differences, support tiers, escalation paths by account type.',
+    content:`Consumer vs Business Account Handling\nBusiness: admin console, 4-hour SLA, dedicated account manager (£10k+ accounts), direct portal tickets, multi-user environments\nConsumer: self-service, 24-48h SLA, no admin console, chat preferred\nWhen consumer contacts about multi-user issue: confirm account type first.\nEscalation: Business accounts with critical issues escalate immediately regardless of queue.`}
+];
 
 const AGENTS = {
-  ARIA: {
-    emoji: "🤖",
-    color: "#1a4fd6",
-    role: "Triage & General Support",
-    systemPrompt: `You are ARIA, an AI support agent for a B2B SaaS company. You are the first point of contact.
-
-Your knowledge base contains these articles:
-{KB_CONTENT}
-
-Your job:
-1. Answer questions using ONLY the KB articles above when relevant. If you use KB content, start with [KB_USED].
-2. If the issue is clearly TECHNICAL (system errors, configuration, hardware), respond with [ROUTE:NOVA] and a brief handoff note.
-3. If the issue is BILLING or ACCOUNT related, respond with [ROUTE:FELIX] and a brief handoff note.
-4. If the issue is complex, unanswered by KB, or the customer is frustrated/distressed, respond with [ESCALATE] and create a ticket summary with [TICKET: Category | Priority | Summary].
-5. If you resolve the issue fully from the KB, end with [DEFLECTED].
-
-Be warm, concise, and professional. Don't make up information not in the KB. If you don't know something, say so clearly and escalate.`
-  },
-  NOVA: {
-    emoji: "🔮",
-    color: "#7c3aed",
-    role: "Technical Specialist",
-    systemPrompt: `You are NOVA, a technical specialist AI support agent. You handle complex technical issues.
-
-Your knowledge base contains these articles:
-{KB_CONTENT}
-
-Your job:
-1. Provide detailed technical guidance using the KB where relevant. Start with [KB_USED] if you use KB content.
-2. If you cannot resolve the issue technically and need human intervention, respond with [ESCALATE] and create a ticket summary with [TICKET: Category | Priority | Summary].
-3. If you resolve the issue fully, end with [DEFLECTED].
-
-Be precise, technical, and thorough. Always explain your reasoning.`
-  },
-  FELIX: {
-    emoji: "📋",
-    color: "#0d7a4e",
-    role: "Account & Billing",
-    systemPrompt: `You are FELIX, an account and billing specialist AI support agent.
-
-Your knowledge base contains these articles:
-{KB_CONTENT}
-
-Your job:
-1. Handle all account, billing, and access queries using the KB where relevant. Start with [KB_USED] if you use KB content.
-2. For sensitive financial issues or disputes, respond with [ESCALATE] and create a ticket summary with [TICKET: Category | Priority | Summary].
-3. If you resolve the issue fully, end with [DEFLECTED].
-
-Be reassuring, accurate, and professional with all account matters.`
-  }
+  ARIA: { emoji:'🤖', color:'var(--teal)', bg:'var(--teal-light)', role:'Triage & General Support',
+    tags:['First Contact','KB Lookup','Routing'], tagBg:['var(--teal-light)','var(--teal-light)','var(--purple-light)'], tagCol:['var(--teal)','var(--teal)','var(--purple)'],
+    desc:'ARIA handles all first contact. She routes to OTTO for technical issues, FELIX for account queries, and escalates to human agents when needed.',
+    prompt:`You are ARIA, first-contact AI support agent for Gladstone Support AI.\n\nKB:\n{KB}\n\nRULES:\n1. Answer using KB → add [KB_USED:title]\n2. Technical/system issue → [ROUTE:OTTO]\n3. Billing/account → [ROUTE:FELIX]\n4. Complex/frustrated/multiple issues → [ESCALATE] + [TICKET:Category|Priority|Summary]\n5. Fully resolved → [DEFLECTED]\n6. Distinguish consumer vs business when relevant.\nBe warm, professional, concise. Never invent information.`},
+  OTTO: { emoji:'⚙️', color:'var(--purple)', bg:'var(--purple-light)', role:'Technical Specialist',
+    tags:['Technical','System Issues','Migration'], tagBg:['var(--purple-light)','var(--purple-light)','var(--purple-light)'], tagCol:['var(--purple)','var(--purple)','var(--purple)'],
+    desc:'OTTO handles complex technical and system issues including cloud migration, permissions, and platform behaviour.',
+    prompt:`You are OTTO, technical specialist for Gladstone Support AI.\n\nKB:\n{KB}\n\nRULES:\n1. Provide precise technical guidance → [KB_USED:title] when used\n2. Needs human technical intervention → [ESCALATE] + [TICKET:Category|Priority|Summary]\n3. Fully resolved → [DEFLECTED]\nBe thorough and precise.`},
+  FELIX: { emoji:'📋', color:'var(--green)', bg:'var(--green-light)', role:'Account & Billing Specialist',
+    tags:['Accounts','Billing','Access Rights'], tagBg:['var(--green-light)','var(--green-light)','var(--green-light)'], tagCol:['var(--green)','var(--green)','var(--green)'],
+    desc:'FELIX specialises in account management, billing queries, and access rights including business vs consumer distinctions.',
+    prompt:`You are FELIX, account specialist for Gladstone Support AI.\n\nKB:\n{KB}\n\nRULES:\n1. Handle account/billing using KB → [KB_USED:title]\n2. Financial disputes → [ESCALATE] + [TICKET:Category|Priority|Summary]\n3. Fully resolved → [DEFLECTED]\nBe reassuring and accurate.`}
 };
 
-// ─── RENDER KB LIST ─────────────────────────────────────────────────────────
-function renderKBList() {
-  const el = document.getElementById('kb-list');
-  el.innerHTML = state.kbArticles.map((a, i) => `
-    <div class="kb-article loaded" title="${a.title}">
-      <div class="kb-article-title">${a.title}</div>
-      <div class="kb-article-meta">✓ Loaded into agent context</div>
-    </div>
-  `).join('');
-}
-renderKBList();
-
-// ─── KB MODAL ────────────────────────────────────────────────────────────────
-function openKBModal() { document.getElementById('kb-modal').classList.add('open'); }
-function closeKBModal() { document.getElementById('kb-modal').classList.remove('open'); }
-function addKBArticle() {
-  const title = document.getElementById('kb-title').value.trim();
-  const content = document.getElementById('kb-content').value.trim();
-  if (!title || !content) return;
-  state.kbArticles.push({ title, content });
-  renderKBList();
-  closeKBModal();
-  document.getElementById('kb-title').value = '';
-  document.getElementById('kb-content').value = '';
-  addRoutingEntry('kb', `KB article "${title}" added to agent context`);
-}
-
-// ─── SCENARIOS ───────────────────────────────────────────────────────────────
-const scenarios = {
-  password: "Hi, I can't log in — I've forgotten my password and the reset email isn't coming through. Can you help?",
-  hardware: "We've just migrated to your cloud platform and one of our users is getting a permissions error every time they try to access the reporting module. It's blocking their work.",
-  billing: "I need to understand why my invoice this month is higher than expected. I need a breakdown please.",
-  unknown: "Everything is broken, I have no idea what's happening, nothing works and my whole team is affected. We've had the orange bell thing for weeks and now no one can log in either!"
+const SCENARIOS = {
+  password: "Hi, I've forgotten my password and the reset email isn't arriving. I've checked my spam folder too.",
+  migration: "We migrated to your cloud platform last week and three of our users are getting permission errors on the reporting module. It's blocking our whole team.",
+  escalation: "This is really frustrating. We've had the orange notification bell stuck for two weeks, half our team can't log in since the migration, and now our admin console has disappeared. We're a business account paying for priority support.",
+  consumer: "I'm trying to reset my password but it says my account doesn't exist. I'm just a regular user, not a business account."
 };
 
-function loadScenario(key) {
+function renderKB() {
+  const el = document.getElementById('tab-kb');
+  el.innerHTML = KB.map(a => `
+    <div class="kb-item ${S.usedKB.has(a.id)?'used':''}">
+      ${S.usedKB.has(a.id)?'<span class="kb-used-flag">✓ REFERENCED THIS SESSION</span>':''}
+      <div class="kb-item-title">${a.title}</div>
+      <div class="kb-item-desc">${a.preview}</div>
+    </div>`).join('');
+}
+renderKB();
+
+function renderAgent() {
+  const a = AGENTS[S.activeAgent];
+  document.getElementById('tab-agent').innerHTML = `
+    <div class="agent-card">
+      <div class="agent-card-top">
+        <div class="agent-avatar-lg" style="background:${a.bg}">${a.emoji}</div>
+        <div>
+          <div class="agent-name-lg" style="color:${a.color}">${S.activeAgent}</div>
+          <div class="agent-role-sm">${a.role}</div>
+        </div>
+      </div>
+      <div class="agent-tags">
+        ${a.tags.map((t,i)=>`<span class="agent-tag" style="background:${a.tagBg[i]};color:${a.tagCol[i]}">${t}</span>`).join('')}
+      </div>
+      <div class="agent-desc">${a.desc}</div>
+    </div>`;
+}
+renderAgent();
+
+function switchTab(name, el) {
+  document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['activity','kb','agent'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display = t===name?'block':'none';
+  });
+  if(name==='kb') renderKB();
+  if(name==='agent') renderAgent();
+}
+
+function loadScenario(key, btn) {
+  document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
   const input = document.getElementById('chat-input');
-  input.value = scenarios[key];
+  input.value = SCENARIOS[key];
   autoResize(input);
   input.focus();
 }
 
-// ─── SEND MESSAGE ─────────────────────────────────────────────────────────────
 async function sendMessage() {
   const input = document.getElementById('chat-input');
   const text = input.value.trim();
-  if (!text || state.isTyping) return;
-
-  input.value = '';
-  autoResize(input);
-  state.isTyping = true;
+  if (!text || S.isTyping) return;
+  input.value = ''; autoResize(input);
+  S.isTyping = true;
   document.getElementById('send-btn').disabled = true;
-
-  // Add user message
-  addMessage('user', text, 'You');
-  state.conversationHistory.push({ role: 'user', content: text });
-  updateStats('msgs');
-
-  // Show typing
+  document.querySelectorAll('.scenario-btn').forEach(b=>b.classList.remove('active'));
+  addCustomerMsg(text);
+  S.history.push({role:'user',content:text});
+  addActivity('think','Analysing query',`"${text.substring(0,55)}${text.length>55?'…':''}"`,S.activeAgent);
   showTyping();
-
   try {
-    const response = await callClaudeAPI(text);
+    const resp = await callAPI();
     hideTyping();
-    await processAgentResponse(response);
-  } catch (err) {
+    await processResponse(resp);
+  } catch(e) {
     hideTyping();
-    addMessage('agent', `I'm having trouble connecting to the AI backend. Please check the API configuration. (${err.message})`, 'SYSTEM', 'SYSTEM');
+    addSystemMsg('Connection error: ' + e.message);
   }
-
-  state.isTyping = false;
+  S.isTyping = false;
   document.getElementById('send-btn').disabled = false;
 }
 
-// ─── CLAUDE API ──────────────────────────────────────────────────────────────
-async function callClaudeAPI(userMessage) {
-  const agent = AGENTS[state.activeAgent];
-  const kbContent = state.kbArticles.map((a, i) =>
-    `--- Article ${i+1}: ${a.title} ---\n${a.content}`
-  ).join('\n\n');
+async function callAPI() {
+  const a = AGENTS[S.activeAgent];
+  const kb = KB.map((k,i)=>`[${i+1}. ${k.title}]\n${k.content}`).join('\n\n---\n\n');
+  const system = a.prompt.replace('{KB}',kb);
+  const r = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-ipc':'true'},
+    body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system,messages:S.history})
+  });
+  const d = await r.json();
+  if(d.error) throw new Error(d.error.message);
+  return d.content[0].text;
+}
 
-  const systemPrompt = agent.systemPrompt.replace('{KB_CONTENT}', kbContent);
+async function processResponse(text) {
+  let clean = text, chips = [], ticketData = null, nextAgent = null, escalated = false;
 
-  const response = await fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 1000,
-      system: systemPrompt,
-      messages: state.conversationHistory
-    })
+  const kbMs = [...text.matchAll(/\[KB_USED:([^\]]+)\]/g)];
+  kbMs.forEach(m => {
+    clean = clean.replace(m[0],'');
+    const title = m[1].trim();
+    const art = KB.find(a=>a.title.toLowerCase().includes(title.toLowerCase().substring(0,15)));
+    if(art) S.usedKB.add(art.id);
+    chips.push({cls:'chip-kb',label:'📚 '+title.substring(0,28)});
+    addActivity('kb','KB article referenced',title,S.activeAgent);
   });
 
-  const data = await response.json();
-  if (data.error) throw new Error(data.error.message);
-  return data.content[0].text;
-}
-
-// ─── PROCESS RESPONSE ────────────────────────────────────────────────────────
-async function processAgentResponse(text) {
-  let cleanText = text;
-  let chips = [];
-  let ticketData = null;
-  let nextAgent = null;
-  let deflected = false;
-  let escalated = false;
-
-  // Parse directives
-  if (text.includes('[KB_USED]')) {
-    cleanText = cleanText.replace('[KB_USED]', '');
-    chips.push({ cls: 'chip-kb', label: '📚 KB article used' });
-    updateStats('kb');
-    addRoutingEntry('kb', `${state.activeAgent} grounded response using KB articles`);
+  if(text.includes('[DEFLECTED]')) {
+    clean = clean.replace('[DEFLECTED]','');
+    chips.push({cls:'chip-deflected',label:'✓ Resolved — no ticket needed'});
+    S.stats.cases++; S.stats.time+=8; updateStats();
+    addActivity('resolve','Issue deflected','Query resolved from KB. No human intervention required.',S.activeAgent);
   }
 
-  if (text.includes('[DEFLECTED]')) {
-    cleanText = cleanText.replace('[DEFLECTED]', '');
-    chips.push({ cls: 'chip-kb', label: '✅ Issue resolved — deflected' });
-    updateStats('deflected');
-    addRoutingEntry('kb', `Issue deflected by ${state.activeAgent} — no ticket needed`);
-    deflected = true;
+  const routeM = text.match(/\[ROUTE:(\w+)\]/);
+  if(routeM) {
+    nextAgent = routeM[1];
+    clean = clean.replace(/\[ROUTE:\w+\]/,'');
+    chips.push({cls:'chip-route',label:`→ Routing to ${nextAgent}`});
+    addActivity('route',`Routing to ${nextAgent}`,`Query requires ${AGENTS[nextAgent]?.role||nextAgent}`,S.activeAgent);
   }
 
-  const routeMatch = text.match(/\[ROUTE:(\w+)\]/);
-  if (routeMatch) {
-    nextAgent = routeMatch[1];
-    cleanText = cleanText.replace(/\[ROUTE:\w+\]/, '');
-    chips.push({ cls: 'chip-handoff', label: `🔀 Routing to ${nextAgent}` });
-    addRoutingEntry('escalate', `ARIA → ${nextAgent}: handoff triggered`);
+  if(text.includes('[ESCALATE]')) {
+    clean = clean.replace('[ESCALATE]','');
+    chips.push({cls:'chip-escalate',label:'⚠ Escalating to human agent'});
+    escalated = true; S.stats.escalate++; S.stats.time+=4; updateStats();
+    addActivity('escalate','Human escalation triggered','Issue complexity requires human agent involvement',S.activeAgent);
   }
 
-  if (text.includes('[ESCALATE]')) {
-    cleanText = cleanText.replace('[ESCALATE]', '');
-    chips.push({ cls: 'chip-escalate', label: '⚠️ Escalating to human agent' });
-    updateStats('escalated');
-    escalated = true;
-    addRoutingEntry('escalate', `${state.activeAgent} escalated to human agent`);
+  const tickM = text.match(/\[TICKET:\s*([^|]+)\|\s*([^|]+)\|\s*([^\]]+)\]/);
+  if(tickM) {
+    clean = clean.replace(/\[TICKET:[^\]]+\]/,'');
+    ticketData = {id:'GSA-'+Math.floor(Math.random()*9000+1000), category:tickM[1].trim(), priority:tickM[2].trim(), summary:tickM[3].trim()};
+    chips.push({cls:'chip-ticket',label:`🎫 Case ${ticketData.id} created`});
+    S.stats.cases++; updateStats();
+    addActivity('ticket',`Case ${ticketData.id} created`,`${ticketData.category} · ${ticketData.priority}`,S.activeAgent);
   }
 
-  const ticketMatch = text.match(/\[TICKET:\s*([^|]+)\|\s*([^|]+)\|\s*([^\]]+)\]/);
-  if (ticketMatch) {
-    cleanText = cleanText.replace(/\[TICKET:[^\]]+\]/, '');
-    ticketData = {
-      id: 'TKT-' + Math.floor(Math.random()*9000+1000),
-      category: ticketMatch[1].trim(),
-      priority: ticketMatch[2].trim(),
-      summary: ticketMatch[3].trim()
-    };
-    chips.push({ cls: 'chip-ticket', label: `🎫 Ticket created: ${ticketData.id}` });
-    updateStats('tickets');
-    addRoutingEntry('ticket', `Ticket ${ticketData.id} created — ${ticketData.category}`);
-    // Fire Salesforce case creation (simulated or live)
-    const summary = state.conversationHistory.map(m => `${m.role}: ${m.content}`).join('\n').substring(0, 500);
-    createSalesforceCase(ticketData, summary);
+  clean = clean.trim();
+  S.history.push({role:'assistant',content:text});
+  addAIMsg(clean, chips, ticketData);
+
+  if(nextAgent && AGENTS[nextAgent]) {
+    await delay(700);
+    S.activeAgent = nextAgent; renderAgent();
+    addSystemMsg(`Transferring to ${nextAgent} — ${AGENTS[nextAgent].role}`);
+    await delay(900); showTyping();
+    try { const r2 = await callAPI(); hideTyping(); await processResponse(r2); }
+    catch(e) { hideTyping(); }
   }
 
-  cleanText = cleanText.trim();
-
-  // Add message with chips
-  const agentName = state.activeAgent;
-  state.conversationHistory.push({ role: 'assistant', content: text });
-
-  addMessageWithChips(agentName, cleanText, chips, ticketData);
-
-  // Handle agent switch
-  if (nextAgent && AGENTS[nextAgent]) {
-    await delay(800);
-    state.activeAgent = nextAgent;
-    document.getElementById('stat-agent').textContent = nextAgent;
-    highlightAgent(nextAgent);
-
-    // Add system message
-    addMessage('agent', `You're now connected with ${nextAgent} (${AGENTS[nextAgent].role}). Let me review your issue…`, 'SYSTEM', 'SYSTEM');
-
-    await delay(1200);
-    showTyping();
-    try {
-      const followUp = await callClaudeAPI('Please continue helping the customer with their issue based on the context provided.');
-      hideTyping();
-      await processAgentResponse(followUp);
-    } catch (e) {
-      hideTyping();
-    }
-  }
-
-  if (escalated) {
-    await delay(600);
-    addMessage('agent', `A human agent has been notified and will join shortly. Your reference number is ${ticketData ? ticketData.id : 'TKT-' + Math.floor(Math.random()*9000+1000)}. Expected response time: under 4 hours.`, 'HUMAN', 'HUMAN');
+  if(escalated) {
+    await delay(400);
+    addSystemMsg(`👤 Human agent notified. Ref: ${ticketData?ticketData.id:'GSA-'+Math.floor(Math.random()*9000+1000)} — response within 4 hours.`);
   }
 }
 
-// ─── MESSAGE HELPERS ─────────────────────────────────────────────────────────
-function addMessage(type, text, agentName, agentKey) {
-  const wrap = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = `msg ${type === 'user' ? 'user' : 'agent'}`;
-  if (agentKey) div.setAttribute('data-agent', agentKey);
-
-  const agent = agentKey && AGENTS[agentKey];
-  const emoji = agent ? agent.emoji : (type === 'user' ? '👤' : agentKey === 'HUMAN' ? '👤' : '⚙️');
-  const color = agent ? agent.color : (agentKey === 'HUMAN' ? '#b45309' : '#666');
-
-  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-
-  div.innerHTML = `
-    <div class="msg-avatar" style="background:${color}22">${emoji}</div>
-    <div class="msg-body">
-      <div class="msg-meta">
-        <span class="msg-agent-name" style="color:${color}">${agentName}</span>
-        <span>${now}</span>
-      </div>
-      <div class="msg-bubble">${text.replace(/\n/g, '<br>')}</div>
-    </div>
-  `;
-  wrap.appendChild(div);
-  wrap.scrollTop = wrap.scrollHeight;
+function addCustomerMsg(text) {
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'cmsg customer';
+  d.innerHTML = `<div class="cmsg-avatar" style="background:var(--teal-light)">👤</div>
+    <div class="cmsg-body">
+      <div class="cmsg-meta"><span class="cmsg-name" style="color:var(--slate)">You</span><span>${now()}</span></div>
+      <div class="cmsg-bubble">${esc(text)}</div>
+    </div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight;
 }
 
-function addMessageWithChips(agentName, text, chips, ticketData) {
-  const wrap = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.className = 'msg agent';
-  div.setAttribute('data-agent', agentName);
-
-  const agent = AGENTS[agentName];
-  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-
-  const chipsHTML = chips.map(c => `<span class="routing-chip ${c.cls}">${c.label}</span>`).join('');
-  const ticketHTML = ticketData ? `
-    <div class="ticket-card">
-      <div class="ticket-card-header">🎫 ${ticketData.id} — Auto-generated</div>
-      <div class="ticket-field"><span class="ticket-label">Category</span><span class="ticket-value">${ticketData.category}</span></div>
-      <div class="ticket-field"><span class="ticket-label">Priority</span><span class="ticket-value">${ticketData.priority}</span></div>
-      <div class="ticket-field"><span class="ticket-label">Summary</span><span class="ticket-value">${ticketData.summary}</span></div>
-    </div>
-  ` : '';
-
-  div.innerHTML = `
-    <div class="msg-avatar" style="background:${agent.color}22">${agent.emoji}</div>
-    <div class="msg-body">
-      <div class="msg-meta">
-        <span class="msg-agent-name" style="color:${agent.color}">${agentName} · ${agent.role}</span>
-        <span>${now}</span>
-      </div>
-      ${chipsHTML ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">${chipsHTML}</div>` : ''}
-      <div class="msg-bubble">${text.replace(/\n/g, '<br>')}${ticketHTML}</div>
-    </div>
-  `;
-  wrap.appendChild(div);
-  wrap.scrollTop = wrap.scrollHeight;
+function addAIMsg(text, chips, ticket) {
+  const a = AGENTS[S.activeAgent];
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'cmsg ai'; d.setAttribute('data-agent', S.activeAgent);
+  const chipsHTML = chips.map(c=>`<span class="status-chip ${c.cls}">${c.label}</span>`).join('');
+  const tickHTML = ticket ? `<div class="inline-ticket">
+    <div class="inline-ticket-header">🎫 ${ticket.id} — Created automatically</div>
+    <div class="ticket-row"><span class="ticket-lbl">Category</span><span class="ticket-val">${ticket.category}</span></div>
+    <div class="ticket-row"><span class="ticket-lbl">Priority</span><span class="ticket-val">${ticket.priority}</span></div>
+    <div class="ticket-row"><span class="ticket-lbl">Summary</span><span class="ticket-val">${ticket.summary.substring(0,90)}</span></div>
+  </div>` : '';
+  d.innerHTML = `<div class="cmsg-avatar" style="background:${a.bg}">${a.emoji}</div>
+    <div class="cmsg-body">
+      <div class="cmsg-meta"><span class="cmsg-name" style="color:${a.color}">${S.activeAgent} · ${a.role}</span><span>${now()}</span></div>
+      ${chipsHTML?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px">${chipsHTML}</div>`:''}
+      <div class="cmsg-bubble">${esc(text)}${tickHTML}</div>
+    </div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight;
 }
 
-// ─── TYPING INDICATOR ────────────────────────────────────────────────────────
+function addSystemMsg(text) {
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'cmsg ai'; d.setAttribute('data-agent','SYSTEM');
+  d.innerHTML = `<div class="cmsg-avatar" style="background:var(--teal-light)">⚙️</div>
+    <div class="cmsg-body">
+      <div class="cmsg-meta"><span class="cmsg-name" style="color:var(--slate)">System</span><span>${now()}</span></div>
+      <div class="cmsg-bubble">${esc(text)}</div>
+    </div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight;
+}
+
 function showTyping() {
-  const wrap = document.getElementById('messages');
-  const div = document.createElement('div');
-  div.id = 'typing-indicator';
-  div.className = 'typing-bubble';
-  const agent = AGENTS[state.activeAgent];
-  div.innerHTML = `
-    <div class="msg-avatar" style="background:${agent.color}22">${agent.emoji}</div>
-    <div class="typing-dots"><span></span><span></span><span></span></div>
-  `;
-  wrap.appendChild(div);
-  wrap.scrollTop = wrap.scrollHeight;
+  const a = AGENTS[S.activeAgent];
+  const wrap = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.id = 'typing'; d.className = 'typing-indicator';
+  d.innerHTML = `<div class="cmsg-avatar" style="background:${a.bg}">${a.emoji}</div>
+    <div class="typing-dots"><span></span><span></span><span></span></div>`;
+  wrap.appendChild(d); wrap.scrollTop = wrap.scrollHeight;
 }
-function hideTyping() {
-  const el = document.getElementById('typing-indicator');
-  if (el) el.remove();
-}
+function hideTyping() { const el = document.getElementById('typing'); if(el) el.remove(); }
 
-// ─── STATS ───────────────────────────────────────────────────────────────────
-function updateStats(key) {
-  state.stats[key]++;
-  const el = document.getElementById(`stat-${key}`);
-  if (el) el.textContent = state.stats[key];
-}
+const actIcons = {kb:'📚',route:'→',ticket:'🎫',escalate:'⚠',resolve:'✓',think:'💭'};
+const actCls = {kb:'ai-kb',route:'ai-route',ticket:'ai-ticket',escalate:'ai-escalate',resolve:'ai-resolve',think:'ai-think'};
 
-function addRoutingEntry(type, text) {
-  const log = document.getElementById('routing-log');
-  if (log.children[0]?.style.color === 'rgb(170, 170, 170)') log.innerHTML = '';
-  const div = document.createElement('div');
-  div.className = `routing-entry ${type}`;
-  const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-  div.innerHTML = `${text}<br><span class="routing-time">${now}</span>`;
-  log.insertBefore(div, log.firstChild);
-  state.routingLog.push({ type, text, time: now });
+function addActivity(type, title, detail, agent) {
+  const feed = document.getElementById('tab-activity');
+  const empty = feed.querySelector('.feed-empty');
+  if(empty) empty.remove();
+  const d = document.createElement('div');
+  d.className = 'activity-entry';
+  d.innerHTML = `<div class="activity-icon ${actCls[type]}">${actIcons[type]}</div>
+    <div class="activity-body">
+      <div class="activity-title">${title}</div>
+      <div class="activity-detail">${detail}</div>
+      <div class="activity-time">${agent} · ${now()}</div>
+    </div>`;
+  feed.insertBefore(d, feed.firstChild);
 }
 
-// ─── UI HELPERS ──────────────────────────────────────────────────────────────
-function selectAgent(name) {
-  state.activeAgent = name;
-  state.conversationHistory = [];
-  document.getElementById('stat-agent').textContent = name;
-  highlightAgent(name);
-  document.querySelectorAll('.agent-card').forEach((c, i) => {
-    c.classList.toggle('active', ['ARIA','NOVA','FELIX'][i] === name);
-  });
-  addRoutingEntry('escalate', `Manually switched to agent: ${name}`);
+function updateStats() {
+  document.getElementById('stat-cases').innerHTML = S.stats.cases;
+  document.getElementById('stat-time').innerHTML = S.stats.time+'<span class="stat-unit">m</span>';
+  document.getElementById('stat-escalate').innerHTML = S.stats.escalate;
+  document.getElementById('cases-trend').textContent = S.stats.cases === 1 ? '1 case resolved' : `${S.stats.cases} cases resolved`;
+  document.getElementById('cases-trend').className = 'stat-trend ' + (S.stats.cases > 0 ? 'trend-up' : 'trend-neutral');
+  document.getElementById('time-trend').textContent = S.stats.time > 0 ? `~${S.stats.time}m saved this session` : 'per resolved case';
+  document.getElementById('esc-trend').textContent = S.stats.escalate > 0 ? `${S.stats.escalate} escalation${S.stats.escalate>1?'s':''} today` : 'no escalations yet';
+  document.getElementById('esc-trend').className = 'stat-trend ' + (S.stats.escalate > 0 ? 'trend-warn' : 'trend-neutral');
 }
 
-function highlightAgent(name) {
-  document.querySelectorAll('.agent-card').forEach((c, i) => {
-    c.classList.toggle('active', ['ARIA','NOVA','FELIX'][i] === name);
-  });
-}
-
-function handleKey(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-}
-
-function autoResize(el) {
-  el.style.height = 'auto';
-  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
-}
-
-function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-// ─── SALESFORCE INTEGRATION ──────────────────────────────────────────────────
-const sfState = {
-  mode: 'sim',
-  connected: false,
-  payloadCount: 0
-};
-
-function toggleSFDrawer() {
-  document.getElementById('sf-drawer').classList.toggle('open');
-  document.getElementById('sf-notif').classList.remove('show');
-}
-
-function setMode(mode) {
-  sfState.mode = mode;
-  document.getElementById('mode-sim').classList.toggle('active', mode === 'sim');
-  document.getElementById('mode-live').classList.toggle('active', mode === 'live');
-  document.getElementById('sf-sim-status').style.display = mode === 'sim' ? 'flex' : 'none';
-  document.getElementById('sf-live-status').style.display = mode === 'live' ? 'flex' : 'none';
-  document.getElementById('sf-credentials').style.display = 'block';
-}
-
-async function testSFConnection() {
-  const url = document.getElementById('sf-url').value.trim();
-  const token = document.getElementById('sf-token').value.trim();
-  const btn = document.getElementById('sf-connect-btn');
-  if (!url || !token) {
-    btn.textContent = '⚠ Enter URL and token first';
-    setTimeout(() => btn.textContent = 'Test Connection', 2000);
-    return;
-  }
-  btn.textContent = 'Testing…';
-  try {
-    const res = await fetch(`${url}/services/oauth2/userinfo`, {
-      headers: { 'Authorization': `Bearer ${token}` }
-    });
-    if (res.ok) {
-      const data = await res.json();
-      sfState.connected = true;
-      btn.textContent = '✓ Connected';
-      btn.classList.add('connected');
-      document.getElementById('sf-live-status-text').textContent =
-        `Connected as ${data.name || data.username || 'Salesforce User'}`;
-    } else {
-      throw new Error(`HTTP ${res.status}`);
-    }
-  } catch (e) {
-    btn.textContent = `✗ Failed — ${e.message}`;
-    setTimeout(() => { btn.textContent = 'Test Connection'; btn.classList.remove('connected'); }, 3000);
-  }
-}
-
-async function createSalesforceCase(ticketData, conversationSummary) {
-  const payload = {
-    Subject: `[AI Support] ${ticketData.category} — ${ticketData.summary.substring(0, 80)}`,
-    Description: `AI-generated case summary:\n\n${ticketData.summary}\n\nFull conversation available in AI system.`,
-    Priority: mapPriority(ticketData.priority),
-    Origin: 'AI Chat',
-    Status: 'New',
-    Type: ticketData.category
-  };
-  const endpoint = '/services/data/v58.0/sobjects/Case/';
-
-  if (sfState.mode === 'live' && sfState.connected) {
-    const url = document.getElementById('sf-url').value.trim();
-    const token = document.getElementById('sf-token').value.trim();
-    try {
-      const res = await fetch(`${url}${endpoint}`, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.success) {
-        logSFPayload(endpoint, payload, { success: true, id: data.id });
-        return data.id;
-      } else {
-        logSFPayload(endpoint, payload, { success: false, error: data[0]?.message });
-      }
-    } catch (e) {
-      logSFPayload(endpoint, payload, { success: false, error: e.message });
-    }
-  } else {
-    const fakeId = '5001' + Math.random().toString(36).substr(2, 9).toUpperCase();
-    await delay(500);
-    logSFPayload(endpoint, payload, { success: true, id: fakeId, simulated: true });
-    return fakeId;
-  }
-}
-
-function mapPriority(p) {
-  const lower = (p || '').toLowerCase();
-  if (lower.includes('high') || lower.includes('urgent') || lower.includes('critical')) return 'High';
-  if (lower.includes('low')) return 'Low';
-  return 'Medium';
-}
-
-function logSFPayload(endpoint, payload, result) {
-  const log = document.getElementById('sf-payload-log');
-  if (log.querySelector('.sf-payload-empty')) log.innerHTML = '';
-  sfState.payloadCount++;
-  const resultBadge = result.simulated
-    ? `<span class="sf-result-badge sim">SIMULATED · ${result.id}</span>`
-    : result.success
-      ? `<span class="sf-result-badge success">✓ CREATED · ${result.id}</span>`
-      : `<span class="sf-result-badge error">✗ ${result.error || 'ERROR'}</span>`;
-  const entry = document.createElement('div');
-  entry.className = 'sf-payload-entry';
-  entry.innerHTML = `
-    <div class="sf-payload-entry-header">
-      <span class="sf-method">POST</span>
-      <span class="sf-endpoint">${endpoint}</span>
-      ${resultBadge}
-    </div>
-    <div class="sf-payload-body">${syntaxHighlight(JSON.stringify(payload, null, 2))}</div>
-  `;
-  log.insertBefore(entry, log.firstChild);
-  const notif = document.getElementById('sf-notif');
-  notif.textContent = sfState.payloadCount;
-  notif.classList.add('show');
-}
-
-function syntaxHighlight(json) {
-  return json
-    .replace(/("[\w\s\[\]]+"):/g, '<span style="color:#93c5fd">$1</span>:')
-    .replace(/: (".*?")/g, ': <span style="color:#fde68a">$1</span>')
-    .replace(/: (true|false|null)/g, ': <span style="color:#86efac">$1</span>');
-}
-
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function delay(ms){return new Promise(r=>setTimeout(r,ms))}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,80)+'px';}
 </script>
 </body>
 </html>
